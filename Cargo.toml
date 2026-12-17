@@ -1,0 +1,37 @@
+[package]
+name = "witan-trust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Dual-signed post-quantum roster and peer admission over erand-nats ACLs and pqc-certs rosters"
+keywords = ["post-quantum", "roster", "admission", "ml-dsa", "slh-dsa"]
+categories = ["cryptography", "authentication", "network-programming"]
+license = "Apache-2.0"
+repository = "https://github.com/0x307/witan-trust"
+homepage = "https://0x307.com/crates"
+documentation = "https://docs.rs/witan-trust"
+readme = "README.md"
+
+[features]
+default = ["baseline-erand"]
+baseline-erand = ["dep:erand-nats", "dep:sha2"]
+archive-pq = ["dep:pqc-certs", "dep:thiserror", "dep:witan-store", "dep:serde_json"]
+archive-sqlite = ["archive-pq", "witan-store/sqlite"]
+
+[dependencies]
+pqc-certs = { version = "0.3.0", path = "../pqc-certs", default-features = false, features = ["std", "ml-dsa", "slh-dsa"], optional = true }
+pqc-sig = { version = "0.6.0", path = "../pqc-sig", default-features = false, features = ["std", "ml-dsa", "slh-dsa"] }
+thiserror = { version = "2", optional = true }
+witan-store = { version = "0.1.0", path = "../witan-store", optional = true }
+serde_json = { version = "1", optional = true }
+erand-nats = { path = "../erand-nats/crates/erand-nats", version = "0.2.0", default-features = false, optional = true }
+hex = "0.4"
+sha2 = { version = "0.10", optional = true }
+
+[dev-dependencies]
+proptest = "1"
+rand = { version = "0.8", default-features = false, features = ["getrandom"] }
+witan = { path = "../witan-gossip/witan", version = "0.3.0", default-features = false, features = ["native-crypto"] }
+
+[profile.test.package."pqc-sig"]
+opt-level = 3
